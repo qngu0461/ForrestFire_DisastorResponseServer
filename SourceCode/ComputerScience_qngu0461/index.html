@@ -1,0 +1,604 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Disaster Response Dashboard</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, #ffffff 0%, #f5f5f5 100%);
+            margin: 0;
+            padding: 0;
+        }
+        .header {
+            background: linear-gradient(90deg, #dc2626 0%, #f87171 100%);
+            color: white;
+            padding: 1rem 2rem;
+            position: fixed;
+            top: 0;
+            width: 100%;
+            z-index: 1000;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        .header-content img {
+            height: 40px;
+        }
+        .nav-menu {
+            display: flex;
+            gap: 1.5rem;
+        }
+        .nav-menu a {
+            color: white;
+            text-decoration: none;
+            font-weight: 600;
+            transition: color 0.3s ease;
+        }
+        .nav-menu a:hover {
+            color: #fef2f2;
+        }
+        .hero {
+            height: 100vh;
+            background: url('https://plus.unsplash.com/premium_photo-1726369487541-f92bc0c45430?q=80&w=2274&auto=format&fit=crop&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D?ixlib=rb-4.0.3&auto=format&fit=crop&w=1350&q=80') no-repeat center center/cover;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            color: white;
+            position: relative;
+            z-index: 1;
+        }
+        .hero::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: -1;
+        }
+        .hero-content {
+            max-width: 800px;
+            padding: 2rem;
+        }
+        .hero-content h1 {
+            font-size: 3.5rem;
+            font-weight: 800;
+            margin-bottom: 1rem;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
+        }
+        .hero-content p {
+            font-size: 1.25rem;
+            margin-bottom: 2rem;
+        }
+        .btn-hero {
+            background: linear-gradient(90deg, #f97316 0%, #fb923c 100%);
+            color: white;
+            padding: 1rem 2rem;
+            border-radius: 8px;
+            font-weight: 600;
+            text-decoration: none;
+            transition: background 0.3s ease;
+        }
+        .btn-hero:hover {
+            background: linear-gradient(90deg, #ea580c 0%, #f97316 100%);
+        }
+        .container {
+            margin-top: 100px;
+            padding: 2rem;
+        }
+        .card {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 8px 16px rgba(0, 0, 0, 0.1);
+            padding: 2rem;
+            margin-bottom: 2rem;
+transition: transform 0.3s ease;
+        }
+        .card:hover {
+            transform: translateY(-5px);
+        }
+        .btn-primary {
+            background: linear-gradient(90deg, #f97316 0%, #fb923c 100%);
+            color: white;
+            padding: 0.75rem 1.5rem;
+            border-radius: 8px;
+            font-weight: 600;
+            transition: background 0.3s ease;
+        }
+        .btn-primary:hover {
+            background: linear-gradient(90deg, #ea580c 0%, #f97316 100%);
+        }
+        .update-item, .chat-message {
+            padding: 0.75rem;
+            border-radius: 8px;
+            margin-bottom: 0.5rem;
+            transition: background 0.3s ease;
+        }
+        .update-item.emergency, .chat-message.emergency {
+            background: #fee2e2;
+        }
+        .update-item.volunteer, .chat-message.volunteer {
+            background: #d1fae5;
+        }
+        .chat-container {
+            height: 500px;
+            overflow-y: auto;
+            border: 1px solid #e5e7eb;
+            border-radius: 8px;
+            padding: 1rem;
+            margin-bottom: 1rem;
+            background: #f9fafb;
+        }
+        .chat-input-container {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            border-top: 1px solid #e5e7eb;
+            padding-top: 1rem;
+        }
+        .chat-input-container input {
+            flex: 1;
+            padding: 0.75rem;
+            border: 1px solid #d1d5db;
+            border-radius: 8px;
+            font-size: 1rem;
+        }
+        .chat-input-container button {
+            padding: 0.75rem 1.5rem;
+        }
+        .user-list {
+            max-height: 200px;
+            overflow-y: auto;
+            border: 1px solid #e5e7eb;
+            border-radius: 8px;
+            padding: 1rem;
+            margin-bottom: 1rem;
+        }
+        .user-item {
+            padding: 0.5rem;
+            cursor: pointer;
+            border-radius: 4px;
+            transition: background 0.3s ease;
+        }
+        .user-item:hover {
+            background: #f3f4f6;
+        }
+        .user-item.active {
+            background: #f97316;
+            color: white;
+        }
+        .alert {
+            position: fixed;
+            top: 80px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #dc2626;
+            color: white;
+            padding: 1.5rem 3rem;
+            border-radius: 12px;
+            z-index: 2000;
+            display: none;
+            font-size: 1.25rem;
+            font-weight: 600;
+            box-shadow: 0 8px 16px rgba(0, 0, 0, 0.3);
+            animation: pulse 1.5s infinite;
+        }
+        @keyframes pulse {
+            0% { transform: translateX(-50%) scale(1); }
+            50% { transform: translateX(-50%) scale(1.05); }
+            100% { transform: translateX(-50%) scale(1); }
+        }
+        .footer {
+            background: linear-gradient(90deg, #dc2626 0%, #f87171 100%);
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header class="header">
+            <div class="header-content">
+                <div class="flex items-center gap-3">
+                    <img src="USyd.jpg" alt="Logo">
+                    <h1 class="text-xl font-bold">Disaster Response Dashboard</h1>
+                </div>
+                <nav class="nav-menu">
+                    <a href="#hero">Home</a>
+                    <a href="#dashboard">Dashboard</a>
+                    <a href="#chat">Chat</a>
+                </nav>
+            </div>
+        </div>
+    </header>
+
+    <!-- Emergency Alert -->
+    <div id="emergencyAlert" class="alert">
+        <i class="fas fa-exclamation-circle mr-2"></i>
+        <span id="alertMessage"></span>
+    </div>
+
+    <!-- Notification Bell -->
+    <div id="notificationBell" class="hidden">
+        <i class="fas fa-bell"></i>
+        <span id="notificationCount" class="badge">0</span>
+    </div>
+
+    <!-- Hero Section-->
+     <section id="hero" class="hero">
+        <div class="hero-content">
+            <h1>Disaster Response Dashboard</h1>
+            <p>Real-time coordination for emergency services and volunteers during disasters like the 2025 LA wildfires.</p>
+            <div class="flex gap-4 justify-center">
+                <a href="#dashboard" class="btn-hero"><i class="fas fa-plus-circle mr-2"></i>Send Update</a>
+                <a href="#" id="emergencyAlertBtn" class="btn-hero"><i class="fas fa-exclamation-circle mr-2"></i>Send Emergency Alert</a>
+            </div>
+        </div>
+     </section>
+
+     <!-- Main Content -->
+      <div class="container mx-auto">
+        <div id="dashboard" class="card">
+            <h2 class="text-2xl font-semibold mb-4 text-gray-800"><i class="fas fa-plus-circle mr-2 text-red-600"></i>Send Resource Update</h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                    <label for="role" class="block text-sm font-medium text-gray-700">Role</label>
+                    <select id="role" class="mt-1 block w-full border-gray-300 rounded-md shadow-sm">
+                        <option value="Emergency Service">Emergency Service</option>
+                        <option value="Volunteer">Volunteer</option>
+                    </select>
+                </div>
+                <div>
+                    <label for="resource" class="block text-sm font-medium text-gray-700">Resource</label>
+                    <input type="text" id="resource" class="mt-1 block w-full border-gray-300 rounded-md shadow-sm" placeholder="e.g., Medical Supplies">
+                </div>
+                <div>
+                    <label for="location" class="block text-sm font-medium text-gray-700">Location</label>
+                    <input type="text" id="location" class="mt-1 block w-full border-gray-300 rounded-md shadow-sm" placeholder="e.g., LA Wildfire Zone A">
+                </div>
+                <div>
+                    <button id="sendBtn" class="mt-6 w-full btn-primary"><i class="fas fa-paper-plane mr-2"></i>Send Update</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="card">
+            <h2 class="text-2xl font-semibold mb-4 text-gray-800"><i class="fas fa-list mr-2 text-red-600"></i>Resource Updates</h2>
+            <ul id="updates" class="space-y-2"></ul>
+            <div class="mt-4">
+                <h3 class="text-lg font-semibold">Location Stats</h3>
+                <ul id="statsList"></ul>
+            </div>
+            <div class="mt-4">
+                <h3 class="text-lg font-semibold">Location Stats Chart</h3>
+                <canvas id="statsChart" class="w-full"></canvas>
+            </div>
+        </div>
+
+        <div id="chat" class="card">
+            <h2 class="text-2xl font-semibold mb-4 text-gray-800"><i class="fas fa-comments mr-2 text-red-600"></i>Chat Room</h2>
+            <div class="flex gap-4">
+                <div class="w-1/4">
+                    <h3 class="text-lg font-semibold mb-2">Online Users</h3>
+                    <div id="userList" class="user-list"></div>
+                </div>
+                <div class="w-3/4">
+                    <div class="chat-container" id="chatMessages"></div>
+                    <div class="chat-input-container">
+                        <input type="text" id="chatInput" placeholder="Type your message...">
+                        <button id="sendChatBtn" class="btn-primary"><i class="fas fa-paper-plane mr-2"></i>Send</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+        <!-- Toast Notification -->
+        <div id="toast" class="hidden fixed bottom-4 right-4 bg-green-500 text-white p-4 rounded-lg shadow-lg"></div> 
+    
+        <!-- Audio Notifcation -->
+        <audio id="notificationSound" src="notification.mp3"></audio>
+        <audio id="emergencySound" src="notification.mp3"></audio>
+
+        <!-- Footer -->
+        <footer class="footer">
+            <p>&copy; 2025 Nguyen Quang Minh. All rights reserved.</p>
+        </footer>
+        
+        <script>
+            let ws;
+            const updatesList = document.getElementById("updates");
+            const statsList = document.getElementById("statsList");
+            const chatMessages = document.getElementById("chatMessages");
+            const userList = document.getElementById("userList");
+            const sendBtn = document.getElementById("sendBtn");
+            const roleInput = document.getElementById("role");
+            const resourceInput = document.getElementById("resource");
+            const locationInput = document.getElementById("location");
+            const chatInput = document.getElementById("chatInput");
+            const sendChatBtn = document.getElementById("sendChatBtn");
+            const emergencyAlertBtn = document.getElementById("emergencyAlertBtn");
+            const emergencyAlert = document.getElementById("emergencyAlert");
+            const alertMessage = document.getElementById("alertMessage");
+            const toast = document.getElementById("toast");
+            const notificationSound = document.getElementById("notificationSound");
+            const emergencySound = document.getElementById("emergencySound");
+            let messageHistory = JSON.parse(localStorage.getItem("resourceUpdates")) || [];
+            let chatHistory = JSON.parse(localStorage.getItem("chatMessages")) || [];
+            let locationStats = {};
+            let chart;
+            let selectedRole = roleInput.value;
+            let selectedUser = null;
+            let onlineUsers = new Set();
+            let unreadMessages = 0;
+            const notificationBell = document.getElementById("notificationBell");
+            const notificationCount = document.getElementById("notificationCount");
+
+            // Load message history from localStorage
+            messageHistory.forEach(msg => addUpdate(msg));
+            chatHistory.forEach(msg => addChatMessage(msg));
+
+            // Request notification permisson on page load
+            document.addEventListener("DOMContentLoaded", () => {
+                if (Notification.permission !== "granted" && Notification.permission !== "denied") {
+                    Notification.requestPermission().then(permission => {
+                        if (permission == "granted") {
+                            showToast("Notification enabled", "bg-green-500");
+                        } else {
+                            showToast("Notification blocked. Enable them in browser settings.", "bg-red-500");
+                        }
+                    });
+                }
+            });
+
+            function showBrowserNotification(title, body) {
+                if (Notification.permission == "granted") {
+                    new Notification(title, {
+                        body: body,
+                        icon: "about-teamphoto.jpg"
+                    });
+                }
+            }
+
+            function triggerEmergencyAlert(message) {
+                alertMessage.textContent = message;
+                emergencyAlert.style.display = "block";
+                emergencySound.play(); // Play urgent sound
+                showBrowserNotification("Emergency Alert", message);
+                localStorage.setItem("emergencyAlert", message);
+                setTimeout(() => {
+                    emergencyAlert.style.display = "none";
+                    emergencySound.pause(); // Stop sound
+                    emergencySound.currentTime = 0; // Reset sound
+                    localStorage.removeItem("emergencyAlert");
+                }, 10000); // Hide and stop after 10 seconds
+            }
+
+            function connectWebSocket() {
+                ws = new WebSocket("ws://localhost:8765");
+                ws.onopen = () => {
+                    console.log("Connected to WebSocket server");
+                    showToast("Connected to server", "bg-green-500");
+                    const userInfo = { type: "user_connect", role: selectedRole};
+                    ws.send(JSON.stringify(userInfo));
+                };
+                ws.onmessage = (event) => {
+                    const data = JSON.parse(event.data);
+                    if (data.error) {
+                        showToast(data.error, "bg-red-500");
+                        return;
+                    }
+                    if (data.type === "resource_update") {
+                        addUpdate(data);
+                        messageHistory.push(data);
+                        localStorage.setItem("resourceUpdates", JSON.stringify(messageHistory));
+                        showToast("New update received!", "bg-green-500");
+                        notificationSound.play();
+                    } else if (data.type === "chat_message") {
+                        if (!selectedUser || data.sender === selectedRole || data.sender === selectedUser || data.recipient === selectedRole) {
+                            addChatMessage(data);
+                            chatHistory.push(data);
+                            localStorage.setItem("chatMessages", JSON.stringify(chatHistory));
+                            notificationSound.play();
+                        } else {
+                            // If messages does not immedieatly show up
+                            unreadMessages++;
+                            updateNotificationBell();
+                            showToast("New chat message!", "bg-green-500");
+                            notificationSound.play();
+                        }
+                    } else if (data.type === "user_list") {
+                        onlineUsers = new Set(data.users);
+                        updateUserList();
+                    } else if (data.type === "emergency_alert") {
+                        triggerEmergencyAlert(data.message);
+                    }
+                };
+                ws.onerror = (error) => {
+                    console.error("WebSocket error:", error);
+                    showToast("WebSocket error occurred", "bg-red-500");
+                };
+                ws.onclose = () => {
+                    showToast("Disconnected from server, reconnecting...", "bg-red-500");
+                    setTimeout(connectWebSocket, 3000);
+                };
+            }
+            connectWebSocket();
+
+            roleInput.addEventListener("change", () => {
+                selectedRole = roleInput.value;
+                if (ws && ws.readyState === WebSocket.OPEN) {
+                    const userInfo = { type: "user_connect", role: selectedRole };
+                    ws.send(JSON.stringify(userInfo));
+                }
+            });
+
+            sendBtn.addEventListener("click", () => {
+                const resource = resourceInput.value.trim();
+                const location = locationInput.value.trim();
+                const role = roleInput.value;
+                if (!resource || !location) {
+                    showToast("Please fill all fields", "bg-red-500");
+                    return;
+                }
+                const message = { type: "resource_update", resource, location, role };
+                if (ws.readyState === WebSocket.OPEN) {
+                    ws.send(JSON.stringify(message));
+                    resourceInput.value = "";
+                    locationInput.value = "";
+                } else {
+                    showToast("Not connected to server", "bg-red-500");
+                }
+            });
+
+            sendChatBtn.addEventListener("click", sendChatMessage);
+            chatInput.addEventListener("keypress", (e) => {
+                if (e.key === "Enter") sendChatMessage();
+            });
+
+            emergencyAlertBtn.addEventListener("click", () => {
+                const message = prompt("Enter emergency alert message:")
+                if (message) {
+                    triggerEmergencyAlert(message);
+                    if (ws.readyState === WebSocket.OPEN) {
+                        ws.send(JSON.stringify({ type: "emergency_alert", message }));
+                    }
+                }
+            });
+            // Update the number of notifications of bells
+            function updateNotificationBell() {
+                notificationCount.textContent = unreadMessages;
+                notificationBell.classList.toggle ("hidden", unreadMessages === 0);
+            }
+
+            // When push the bell, reset the number of unread message and scroll to newest messages 
+            notificationBell.addEventListener("click", () => {
+                unreadMessages = 0;
+                updateNotificationBell();
+                chatMessages.scrollTop = chatMessages.scrollHeight; //scroll to newesr messages 
+            });
+
+            function sendChatMessage() {
+                const messageText = chatInput.value.trim();
+                if (!messageText) {
+                    showToast("Please enter a message", "bg-red-500");
+                    return;
+                }
+                if (!selectedUser) {
+                    showToast("Please select a user to chat with", "bg-red-500");
+                    return;
+                }
+                const message = {
+                    type: "chat_message",
+                    sender: selectedRole,
+                    recipient: selectedUser,
+                    message: messageText,
+                    timestamp: new Date().toISOString().replace("T", " ").split(".")[0]
+                };
+                if (ws.readyState === WebSocket.OPEN) {
+                    ws.send(JSON.stringify(message));
+                    chatInput.value = "";
+                } else {
+                    showToast("Not connected to server", "bg-red-500");
+                }
+            }
+
+            function addUpdate(data) {
+                const li = document.createElement("li");
+                li.className = `update-item ${data.sender === "Emergency Service" ? "emergency" : "volunteer"}`;
+                li.textContent = `${data.timestamp} - ${data.message}`;
+                updatesList.prepend(li);
+                const location  = data.message.split("at ")[1];
+                locationStats[location] = (locationStats[location] || 0) + 1;
+                updateStats();
+            }
+
+            function addChatMessage(data) {
+                const div = document.createElement("div");
+                div.className = `chat-message ${data.sender === "Emergency Service" ? "emergency" : "volunteer"}`;
+                div.textContent = `${data.timestamp} - ${data.sender} to ${data.recipient}: ${data.message}`;
+                chatMessages.appendChild(div);
+                chatMessages.scrollTop = chatMessages.scrollHeight;
+
+                if (data.sender !== selectedRole) {
+                    unreadMessages++;
+                    updateNotificationBell();
+                }
+            }
+
+            function updateUserList() {
+                userList.innerHTML = "";
+                onlineUsers.forEach(user => {
+                    if (user !== selectedRole) {
+                        const div = document.createElement("div");
+                        div.className = `user-item ${selectedUser === user ? "active" : ""}`;
+                        div.textContent = user;
+                        div.addEventListener("click", () => {
+                            selectedUser = user;
+                            updateUserList();
+                            chatMessages.innerHTML = "";
+                            chatHistory.forEach(msg => {
+                                if ((msg.sender === selectedRole && msg.recipient === selectedUser) || (msg.sender === selectedUser && msg.recipient === selectedRole)) {
+                                addChatMessage(msg);
+                            }
+                            });
+                        });
+                        userList.appendChild(div);
+                    }
+                });
+            }
+
+            function updateStats() {
+                statsList.innerHTML = "";
+                for (const [location, count] of Object.entries(locationStats)) {
+                    const li = document.createElement("li");
+                    li.textContent = `${location}: ${count} updates`;
+                    statsList.appendChild(li);
+                }
+                if (chart) chart.destroy();
+                const ctx = document.getElementById("statsChart").getContext("2d");
+                chart = new Chart(ctx, {
+                    type: "bar",
+                    data: {
+                        labels: Object.keys(locationStats),
+                        datasets: [{
+                            label: "Number of Updates",
+                            data: Object.values(locationStats),
+                            backgroundColor: "rgba(239, 68, 68, 0.6)",
+                            borderColor: "rgba(239, 68, 68, 1)",
+                            borderWidth: 1
+                        }]
+                    },
+                    options: {
+                        scales: {
+                            y: { beginAtZero: true }
+                        }
+                    }
+                });
+            }
+
+            function showToast(message, bgColor) {
+                toast.textContent = message;
+                toast.className = `fixed bottom-4 right-4 p-4 rounded-lg shadow-lg ${bgColor}`;
+                toast.classList.remove('hidden');
+                setTimeout(() => toast.classList.add("hidden"), 3000);
+            }
+
+            const storedAlert = localStorage.getItem("emergencyAlert");
+            if (storedAlert) {
+                triggerEmergencyAlert(storedAlert);
+            }
+
+        </script>
+</body>
+</html>

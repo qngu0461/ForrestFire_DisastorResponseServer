@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Burndown Chart</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+    <canvas id="burndownChart" width="800" height="400"></canvas>
+
+    <script>
+        const dates = ["2025-03-09", "2025-03-16", "2025-03-23", "2025-03-30", "2025-04-06", 
+                       "2025-04-13", "2025-04-20", "2025-04-27", "2025-05-02"];
+        const remainingIssues = [10, 10, 7, 6, 4, 4, 4, 4, 6]; 
+
+        const totalDays = dates.length - 1;
+        const initialIssues = remainingIssues[0];
+        const idealDecrement = initialIssues / totalDays;
+        const idealIssues = Array.from({ length: dates.length }, (_, i) => initialIssues - i * idealDecrement);
+
+        const ctx = document.getElementById('burndownChart').getContext('2d');
+        new Chart(ctx, {
+            type: 'line', 
+            data: {
+                labels: dates, 
+                datasets: [
+                    {
+                        label: 'Actual Burndown',
+                        data: remainingIssues, 
+                        borderColor: 'blue',
+                        backgroundColor: 'rgba(0, 0, 255, 0.1)',
+                        fill: false,
+                        tension: 0.1,
+                        pointRadius: 5
+                    },
+                    {
+                        label: 'Ideal Burndown',
+                        data: idealIssues, 
+                        borderColor: 'gray',
+                        borderDash: [5, 5], 
+                        backgroundColor: 'rgba(128, 128, 128, 0.1)',
+                        fill: false,
+                        tension: 0.1,
+                        pointRadius: 0
+                    }
+                ]
+            },
+            options: {
+                responsive: true,
+                plugins: {
+                    title: {
+                        display: true,
+                        text: 'Burndown Chart'
+                    }
+                },
+                scales: {
+                    x: {
+                        title: {
+                            display: true,
+                            text: 'Date'
+                        },
+                        ticks: {
+                            autoSkip: false,
+                            maxRotation: 45,
+                            minRotation: 45
+                        }
+                    },
+                    y: {
+                        beginAtZero: true,
+                        title: {
+                            display: true,
+                            text: 'Remaining Issues'
+                        }
+                    }
+                }
+            }
+        });
+
+        html2canvas(document.getElementById('burndownChart')).then(canvas => {
+            const link = document.createElement('a');
+            link.href = canvas.toDataURL('image/jpg');
+            link.download = 'minh_BurndownChart.jpg';
+            link.click();
+        });
+    </script>
+    <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+</body>
+</html>
